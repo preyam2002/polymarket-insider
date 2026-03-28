@@ -1,0 +1,71 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: polymarket-insider-db
+    environment:
+      POSTGRES_USER: polymarket
+      POSTGRES_PASSWORD: polymarket
+      POSTGRES_DB: polymarket
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U polymarket"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  indexer:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: polymarket-indexer
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      - DATABASE_URL=postgresql://polymarket:polymarket@postgres:5432/polymarket
+      - POLYGON_RPC_URL=${POLYGON_RPC_URL:-https://polygon-rpc.com}
+    volumes:
+      - ./config:/app/config
+      - ./data:/app/data
+    command: python main.py index --sync
+
+  detector:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: polymarket-detector
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      - DATABASE_URL=postgresql://polymarket:polymarket@postgres:5432/polymarket
+      - POLYGON_RPC_URL=${POLYGON_RPC_URL:-https://polygon-rpc.com}
+    volumes:
+      - ./config:/app/config
+      - ./data:/app/data
+    command: python main.py detect --save
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: polymarket-api
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      - DATABASE_URL=postgresql://polymarket:polymarket@postgres:5432/polymarket
+      - POLYGON_RPC_URL=${POLYGON_RPC_URL:-https://polygon-rpc.com}
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./config:/app/config
+    command: uvicorn src.api.server:app --host 0.0.0.0 --port 8000
+
+volumes:
+  postgres_data:

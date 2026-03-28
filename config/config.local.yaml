@@ -1,0 +1,22 @@
+POLYGON_RPC_URL: ${POLYGON_RPC_URL:-}
+
+# Local demo DB (SQLite). For production use Postgres.
+DATABASE_URL: sqlite:///polymarket_local.db
+
+INDEXER_START_BLOCK: 0
+INDEXER_BATCH_SIZE: 1000
+
+INSIDER_DETECTION:
+  min_trade_size_usd: 1000
+  min_wallet_age_hours: 0
+  max_markets_per_wallet: 5
+  max_days_before_resolution: 3
+  min_total_volume_usd: 5000
+  weights:
+    wallet_age: 0.15
+    trade_size: 0.25
+    trade_timing: 0.25
+    market_concentration: 0.20
+    related_markets: 0.15
+  thresholds:
+    insider_probability: 0.60

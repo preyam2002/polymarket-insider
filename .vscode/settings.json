@@ -1,0 +1,6 @@
+{
+  "files.associations": {
+    "*.move": "move",
+    "queue": "cpp"
+  }
+}

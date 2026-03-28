@@ -1,0 +1,15 @@
+
+DATABASE_URL: sqlite:////Users/preyam/repo/polymarket-insider/demo.db
+INSIDER_DETECTION:
+  min_trade_size_usd: 10
+  min_total_volume_usd: 100
+  weights:
+    wallet_age: 0.15
+    trade_size: 0.25
+    trade_timing: 0.25
+    market_concentration: 0.20
+    velocity: 0.05
+    position_size: 0.05
+    cross_market: 0.05
+  thresholds:
+    insider_probability: 0.5

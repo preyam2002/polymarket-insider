@@ -1,0 +1,29 @@
+# Polymarket Insider Trading Detection
+
+POLYGON_RPC_URL: ${POLYGON_RPC_URL:-https://polygon-rpc.com}
+POLYMARKET_CONTRACT: "0x4bFb41d5B3570DeFd03C39a9A4D8dE6Bd8B8982E"
+USDC_E_CONTRACT: "0x2791Bca1f2de4661ED88A30c99A7a9449Aa84174"
+
+DATABASE_URL: ${DATABASE_URL:-postgresql://localhost:5432/polymarket}
+
+INDEXER_START_BLOCK: 50000000
+INDEXER_BATCH_SIZE: 1000
+
+INSIDER_DETECTION:
+  min_trade_size_usd: 1000
+  min_wallet_age_hours: 0
+  max_markets_per_wallet: 5
+  max_days_before_resolution: 3
+  min_total_volume_usd: 5000
+  
+  weights:
+    wallet_age: 0.12
+    trade_size: 0.20
+    trade_timing: 0.18
+    market_concentration: 0.15
+    velocity: 0.15
+    position_size: 0.10
+    cross_market: 0.10
+  
+  thresholds:
+    insider_probability: 0.60
